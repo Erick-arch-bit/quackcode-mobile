@@ -1,5 +1,6 @@
 /// Configuración de la app QuackCode mobile.
-/// Las URLs se inyectan vía --dart-define en producción y nunca incluyen DATABASE_URL.
+/// Las URLs base se inyectan vía --dart-define; los clientes agregan /v1.
+/// Nunca incluyen DATABASE_URL ni la ruta /v1.
 class AppConfig {
   static String get authBaseUrl =>
       const String.fromEnvironment('AUTH_BASE_URL', defaultValue: 'http://10.0.2.2:3001');

@@ -7,7 +7,7 @@ class LearningClient {
   final Dio _dio;
 
   LearningClient({Dio? dio, SecureStorage? storage}) : _dio = dio ?? Dio() {
-    _dio.options.baseUrl = AppConfig.learningBaseUrl;
+    _dio.options.baseUrl = '${AppConfig.learningBaseUrl}/v1';
     _dio.options.connectTimeout = AppConfig.connectTimeout;
     _dio.options.receiveTimeout = AppConfig.receiveTimeout;
     _dio.options.sendTimeout = AppConfig.sendTimeout;
@@ -52,7 +52,7 @@ class LearningClient {
 
   /// Unidades y lecciones de un curso con estado
   Future<List<dynamic>> getUnits({required String courseId}) async {
-    final res = await _dio.get('/units/$courseId');
+    final res = await _dio.get('/courses/$courseId/units');
     return res.data as List<dynamic>;
   }
 

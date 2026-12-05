@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/clients/learning_client.dart';
 import '../../application/providers/practice_provider.dart';
 import '../../presentation/widgets/exercise_widgets.dart'
-    show ExerciseAnswer, SingleAnswer, ListAnswer, PairsAnswer, CodeBlock, ExerciseWidget;
+    show ExerciseAnswer, SingleAnswer, BooleanAnswer, ListAnswer, PairsAnswer, CodeBlock, ExerciseWidget;
 
 class PracticePage extends StatefulWidget {
   final String lessonId;
@@ -37,6 +37,7 @@ class _PracticePageState extends State<PracticePage> {
   void _onAnswer(ExerciseAnswer answer) {
     dynamic response;
     if (answer is SingleAnswer) response = answer.value;
+    else if (answer is BooleanAnswer) response = answer.value;
     else if (answer is ListAnswer) response = answer.values;
     else if (answer is PairsAnswer) response = answer.pairs;
     _provider.answer(_currentQuestion!['id'] as String, response);

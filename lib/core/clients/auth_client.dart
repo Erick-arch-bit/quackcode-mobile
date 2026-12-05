@@ -6,7 +6,7 @@ class AuthClient {
   final Dio _dio;
 
   AuthClient({Dio? dio}) : _dio = dio ?? Dio() {
-    _dio.options.baseUrl = AppConfig.authBaseUrl;
+    _dio.options.baseUrl = '${AppConfig.authBaseUrl}/v1';
     _dio.options.connectTimeout = AppConfig.connectTimeout;
     _dio.options.receiveTimeout = AppConfig.receiveTimeout;
     _dio.options.sendTimeout = AppConfig.sendTimeout;

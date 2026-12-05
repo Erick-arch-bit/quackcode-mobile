@@ -9,6 +9,7 @@ import '../../features/lessons/presentation/pages/lesson_page.dart';
 import '../../features/practice/presentation/pages/practice_page.dart';
 import '../../features/practice/presentation/pages/result_page.dart';
 import '../../features/courses/presentation/pages/courses_page.dart';
+import '../../features/courses/presentation/pages/course_detail_page.dart';
 import '../../features/notes/presentation/pages/notes_page.dart';
 import '../../features/library/presentation/pages/library_page.dart';
 import '../../features/profile/presentation/pages/profile_page.dart';
@@ -98,6 +99,12 @@ final appRouter = GoRouter(
       routes: [
         GoRoute(path: '/home', builder: (_, __) => const HomePage()),
         GoRoute(path: '/courses', builder: (_, __) => const CoursesPage()),
+        GoRoute(
+          path: '/courses/:courseId',
+          builder: (_, state) => CourseDetailPage(
+            courseId: state.pathParameters['courseId'] ?? '',
+          ),
+        ),
         GoRoute(path: '/profile', builder: (_, __) => const ProfilePage()),
         GoRoute(path: '/notes', builder: (_, __) => const NotesPage()),
         GoRoute(path: '/library', builder: (_, __) => const LibraryPage()),

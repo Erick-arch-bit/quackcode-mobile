@@ -1,6 +1,7 @@
 /// Pantalla de teoría de lección.
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/clients/learning_client.dart';
 
 
 class LessonPage extends StatefulWidget {
@@ -11,7 +12,9 @@ class LessonPage extends StatefulWidget {
 }
 
 class _LessonPageState extends State<LessonPage> {
+  final LearningClient _client = LearningClient();
   bool _loading = true;
+  String? _error;
   Map<String, dynamic>? _lesson;
 
   @override
@@ -21,17 +24,15 @@ class _LessonPageState extends State<LessonPage> {
   }
 
   Future<void> _load() async {
-    // TODO: conectar con LessonRepository cuando se integre DI
-    await Future.delayed(const Duration(seconds: 1));
-    setState(() {
-      _lesson = {
-        'id': widget.lessonId,
-        'title': 'Lección de ejemplo',
-        'theory': 'Esta es la teoría de la lección. Contenido educativo breve de 3-7 minutos.',
-        'question_count': 5,
-      };
-      _loading = false;
-    });
+    setState(() { _loading = true; _error = null; });
+    try {
+      final lesson = await _client.getLesson(lessonId: widget.lessonId);
+      if (!mounted) return;
+      setState(() { _lesson = lesson; _loading = false; });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() { _error = 'No se pudo cargar la lección.'; _loading = false; });
+    }
   }
 
   @override
@@ -40,6 +41,12 @@ class _LessonPageState extends State<LessonPage> {
       appBar: AppBar(title: const Text('Lección')),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
+          : _error != null
+              ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Text(_error!),
+                  const SizedBox(height: 12),
+                  FilledButton(onPressed: _load, child: const Text('Reintentar')),
+                ]))
           : Padding(
               padding: const EdgeInsets.all(20),
               child: Column(

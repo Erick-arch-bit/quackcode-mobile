@@ -11,6 +11,12 @@ class SingleAnswer extends ExerciseAnswer {
   SingleAnswer(this.value);
 }
 
+/// Respuesta booleana para que true_false conserve el tipo del contrato API.
+class BooleanAnswer extends ExerciseAnswer {
+  final bool value;
+  BooleanAnswer(this.value);
+}
+
 /// Lista de opciones (string[]).
 class ListAnswer extends ExerciseAnswer {
   final List<String> values;
@@ -391,8 +397,7 @@ class _ExerciseWidgetState extends State<ExerciseWidget> {
         );
       case 'true_false':
         return TrueFalseWidget(
-          onSelected: (v) =>
-              widget.onAnswer(SingleAnswer(v ? 'true' : 'false')),
+          onSelected: (v) => widget.onAnswer(BooleanAnswer(v)),
         );
       case 'order_code':
         return OrderCodeWidget(

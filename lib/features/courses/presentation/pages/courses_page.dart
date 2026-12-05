@@ -1,6 +1,7 @@
 /// Pantalla de catálogo de cursos.
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/clients/learning_client.dart';
 
 class CoursesPage extends StatefulWidget {
   const CoursesPage({super.key});
@@ -9,8 +10,10 @@ class CoursesPage extends StatefulWidget {
 }
 
 class _CoursesPageState extends State<CoursesPage> {
+  final LearningClient _client = LearningClient();
   List<Map<String, dynamic>> _courses = [];
   bool _loading = true;
+  String? _error;
 
   @override
   void initState() {
@@ -19,14 +22,18 @@ class _CoursesPageState extends State<CoursesPage> {
   }
 
   Future<void> _load() async {
-    await Future.delayed(const Duration(seconds: 1));
-    setState(() {
-      _courses = [
-        {'id': '1', 'title': 'Fundamentos de Programación', 'status': 'published'},
-        {'id': '2', 'title': 'Python Primeros Pasos', 'status': 'published'},
-      ];
-      _loading = false;
-    });
+    setState(() { _loading = true; _error = null; });
+    try {
+      final courses = await _client.getCourses();
+      if (!mounted) return;
+      setState(() {
+        _courses = courses.cast<Map<String, dynamic>>();
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() { _error = 'No se pudo cargar el catálogo.'; _loading = false; });
+    }
   }
 
   @override
@@ -35,6 +42,14 @@ class _CoursesPageState extends State<CoursesPage> {
       appBar: AppBar(title: const Text('Cursos')),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
+          : _error != null
+              ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  Text(_error!),
+                  const SizedBox(height: 12),
+                  FilledButton(onPressed: _load, child: const Text('Reintentar')),
+                ]))
+              : _courses.isEmpty
+                  ? const Center(child: Text('Todavía no hay cursos publicados.'))
           : ListView.builder(
               itemCount: _courses.length,
               itemBuilder: (_, i) => ListTile(

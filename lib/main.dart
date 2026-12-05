@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
-import '../core/router/app_router.dart';
-import '../core/storage/secure_storage.dart';
-import '../core/clients/auth_client.dart';
-import '../core/clients/learning_client.dart';
-import '../features/auth/application/providers/auth_provider.dart';
-import '../features/auth/data/repositories/auth_repository_impl.dart';
-import '../features/auth/data/datasources/auth_remote_datasource.dart';
-import '../features/courses/data/repositories/course_repository_impl.dart';
-import '../features/courses/data/datasources/course_remote_datasource.dart';
+import 'core/router/app_router.dart';
+import 'core/storage/secure_storage.dart';
+import 'core/clients/auth_client.dart';
+import 'core/clients/learning_client.dart';
+import 'features/auth/application/providers/auth_provider.dart';
+import 'features/auth/data/repositories/auth_repository_impl.dart';
+import 'features/auth/data/datasources/auth_remote_datasource.dart';
+import 'features/courses/data/repositories/course_repository_impl.dart';
+import 'features/courses/data/datasources/course_remote_datasource.dart';
+import 'core/theme/theme_controller.dart';
 
 /// Service locator simple para inyección de dependencias sin paquetes externos.
 class ServiceLocator {
@@ -32,8 +33,10 @@ class ServiceLocator {
   }
 }
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   ServiceLocator.init();
+  await themeController.load();
   runApp(const QuackCodeApp());
 }
 
@@ -42,24 +45,35 @@ class QuackCodeApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      title: 'QuackCode',
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF15803D), // verde primario
-          brightness: Brightness.light,
+    return AnimatedBuilder(
+      animation: themeController,
+      builder: (context, _) => MaterialApp.router(
+        title: 'QuackCode',
+        theme: ThemeData(
+          useMaterial3: true,
+          colorScheme: ColorScheme.fromSeed(
+                  seedColor: const Color(0xFF15803D),
+                  brightness: Brightness.light)
+              .copyWith(
+                  surface: const Color(0xFFF8FAFC),
+                  primary: const Color(0xFF15803D),
+                  secondary: const Color(0xFF2563EB),
+                  error: const Color(0xFFB91C1C)),
         ),
-      ),
-      darkTheme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF15803D),
-          brightness: Brightness.dark,
+        darkTheme: ThemeData(
+          useMaterial3: true,
+          colorScheme: ColorScheme.fromSeed(
+                  seedColor: const Color(0xFF15803D),
+                  brightness: Brightness.dark)
+              .copyWith(
+                  surface: const Color(0xFF111827),
+                  primary: const Color(0xFF4ADE80),
+                  secondary: const Color(0xFF60A5FA),
+                  error: const Color(0xFFF87171)),
         ),
+        themeMode: themeController.mode,
+        routerConfig: appRouter,
       ),
-      themeMode: ThemeMode.system,
-      routerConfig: appRouter,
     );
   }
 }

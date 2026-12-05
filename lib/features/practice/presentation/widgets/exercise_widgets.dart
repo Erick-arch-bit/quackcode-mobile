@@ -27,7 +27,8 @@ class PairsAnswer extends ExerciseAnswer {
 class SingleChoiceWidget extends StatefulWidget {
   final List<Map<String, dynamic>> options;
   final ValueChanged<String> onSelected;
-  const SingleChoiceWidget({super.key, required this.options, required this.onSelected});
+  const SingleChoiceWidget(
+      {super.key, required this.options, required this.onSelected});
   @override
   State<SingleChoiceWidget> createState() => _SingleChoiceWidgetState();
 }
@@ -42,11 +43,17 @@ class _SingleChoiceWidgetState extends State<SingleChoiceWidget> {
         final id = opt['id'] as String;
         final selected = _selected == id;
         return ListTile(
-          leading: Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+          leading: Icon(
+              selected
+                  ? Icons.radio_button_checked
+                  : Icons.radio_button_unchecked,
               color: selected ? Theme.of(context).colorScheme.primary : null),
           title: Text(opt['text'] as String),
           selected: selected,
-          onTap: () => setState(() { _selected = id; widget.onSelected(id); }),
+          onTap: () => setState(() {
+            _selected = id;
+            widget.onSelected(id);
+          }),
         );
       }).toList(),
     );
@@ -68,16 +75,32 @@ class _TrueFalseWidgetState extends State<TrueFalseWidget> {
     return Column(
       children: [
         ListTile(
-          leading: Icon(_selected == true ? Icons.check_box : Icons.check_box_outline_blank,
-              color: _selected == true ? Theme.of(context).colorScheme.primary : null),
+          leading: Icon(
+              _selected == true
+                  ? Icons.check_box
+                  : Icons.check_box_outline_blank,
+              color: _selected == true
+                  ? Theme.of(context).colorScheme.primary
+                  : null),
           title: const Text('Verdadero'),
-          onTap: () => setState(() { _selected = true; widget.onSelected(true); }),
+          onTap: () => setState(() {
+            _selected = true;
+            widget.onSelected(true);
+          }),
         ),
         ListTile(
-          leading: Icon(_selected == false ? Icons.check_box : Icons.check_box_outline_blank,
-              color: _selected == false ? Theme.of(context).colorScheme.primary : null),
+          leading: Icon(
+              _selected == false
+                  ? Icons.check_box
+                  : Icons.check_box_outline_blank,
+              color: _selected == false
+                  ? Theme.of(context).colorScheme.primary
+                  : null),
           title: const Text('Falso'),
-          onTap: () => setState(() { _selected = false; widget.onSelected(false); }),
+          onTap: () => setState(() {
+            _selected = false;
+            widget.onSelected(false);
+          }),
         ),
       ],
     );
@@ -88,7 +111,8 @@ class _TrueFalseWidgetState extends State<TrueFalseWidget> {
 class FillChoiceWidget extends StatefulWidget {
   final List<Map<String, dynamic>> options;
   final ValueChanged<String> onSelected;
-  const FillChoiceWidget({super.key, required this.options, required this.onSelected});
+  const FillChoiceWidget(
+      {super.key, required this.options, required this.onSelected});
   @override
   State<FillChoiceWidget> createState() => _FillChoiceWidgetState();
 }
@@ -103,11 +127,17 @@ class _FillChoiceWidgetState extends State<FillChoiceWidget> {
         final id = opt['id'] as String;
         final selected = _selected == id;
         return ListTile(
-          leading: Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+          leading: Icon(
+              selected
+                  ? Icons.radio_button_checked
+                  : Icons.radio_button_unchecked,
               color: selected ? Theme.of(context).colorScheme.primary : null),
           title: Text(opt['text'] as String),
           selected: selected,
-          onTap: () => setState(() { _selected = id; widget.onSelected(id); }),
+          onTap: () => setState(() {
+            _selected = id;
+            widget.onSelected(id);
+          }),
         );
       }).toList(),
     );
@@ -118,7 +148,8 @@ class _FillChoiceWidgetState extends State<FillChoiceWidget> {
 class OrderCodeWidget extends StatefulWidget {
   final List<Map<String, dynamic>> blocks;
   final ValueChanged<List<String>> onOrdered;
-  const OrderCodeWidget({super.key, required this.blocks, required this.onOrdered});
+  const OrderCodeWidget(
+      {super.key, required this.blocks, required this.onOrdered});
   @override
   State<OrderCodeWidget> createState() => _OrderCodeWidgetState();
 }
@@ -144,6 +175,8 @@ class _OrderCodeWidgetState extends State<OrderCodeWidget> {
           title: Text(b['text'] as String),
         );
       },
+      // onReorderItem is newer than the Flutter 3.16 minimum in pubspec.yaml.
+      // ignore: deprecated_member_use
       onReorder: (oldIndex, newIndex) {
         setState(() {
           if (newIndex > oldIndex) newIndex -= 1;
@@ -160,7 +193,8 @@ class _OrderCodeWidgetState extends State<OrderCodeWidget> {
 class PredictOutputWidget extends StatefulWidget {
   final List<Map<String, dynamic>> options;
   final ValueChanged<String> onSelected;
-  const PredictOutputWidget({super.key, required this.options, required this.onSelected});
+  const PredictOutputWidget(
+      {super.key, required this.options, required this.onSelected});
   @override
   State<PredictOutputWidget> createState() => _PredictOutputWidgetState();
 }
@@ -175,11 +209,17 @@ class _PredictOutputWidgetState extends State<PredictOutputWidget> {
         final id = opt['id'] as String;
         final selected = _selected == id;
         return ListTile(
-          leading: Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+          leading: Icon(
+              selected
+                  ? Icons.radio_button_checked
+                  : Icons.radio_button_unchecked,
               color: selected ? Theme.of(context).colorScheme.primary : null),
           title: Text(opt['text'] as String),
           selected: selected,
-          onTap: () => setState(() { _selected = id; widget.onSelected(id); }),
+          onTap: () => setState(() {
+            _selected = id;
+            widget.onSelected(id);
+          }),
         );
       }).toList(),
     );
@@ -190,7 +230,8 @@ class _PredictOutputWidgetState extends State<PredictOutputWidget> {
 class FindErrorWidget extends StatefulWidget {
   final List<Map<String, dynamic>> options;
   final ValueChanged<String> onSelected;
-  const FindErrorWidget({super.key, required this.options, required this.onSelected});
+  const FindErrorWidget(
+      {super.key, required this.options, required this.onSelected});
   @override
   State<FindErrorWidget> createState() => _FindErrorWidgetState();
 }
@@ -205,11 +246,17 @@ class _FindErrorWidgetState extends State<FindErrorWidget> {
         final id = opt['id'] as String;
         final selected = _selected == id;
         return ListTile(
-          leading: Icon(selected ? Icons.radio_button_checked : Icons.radio_button_unchecked,
+          leading: Icon(
+              selected
+                  ? Icons.radio_button_checked
+                  : Icons.radio_button_unchecked,
               color: selected ? Theme.of(context).colorScheme.primary : null),
           title: Text(opt['text'] as String),
           selected: selected,
-          onTap: () => setState(() { _selected = id; widget.onSelected(id); }),
+          onTap: () => setState(() {
+            _selected = id;
+            widget.onSelected(id);
+          }),
         );
       }).toList(),
     );
@@ -247,12 +294,14 @@ class _MatchPairsWidgetState extends State<MatchPairsWidget> {
         return ListTile(
           title: Text(l['text'] as String),
           subtitle: paired != null && rightItem != null
-              ? Text('→ ${rightItem['text']}', style: const TextStyle(fontSize: 12))
+              ? Text('→ ${rightItem['text']}',
+                  style: const TextStyle(fontSize: 12))
               : null,
           trailing: DropdownButton<String?>(
             value: paired,
             items: [
-              const DropdownMenuItem<String?>(value: null, child: Text('Seleccionar')),
+              const DropdownMenuItem<String?>(
+                  value: null, child: Text('Seleccionar')),
               ...widget.right.map((r) => DropdownMenuItem<String?>(
                     value: r['id'] as String,
                     child: Text(r['text'] as String),
@@ -277,7 +326,8 @@ class _MatchPairsWidgetState extends State<MatchPairsWidget> {
 class MultipleChoiceWidget extends StatefulWidget {
   final List<Map<String, dynamic>> options;
   final ValueChanged<List<String>> onSelected;
-  const MultipleChoiceWidget({super.key, required this.options, required this.onSelected});
+  const MultipleChoiceWidget(
+      {super.key, required this.options, required this.onSelected});
   @override
   State<MultipleChoiceWidget> createState() => _MultipleChoiceWidgetState();
 }
@@ -297,8 +347,10 @@ class _MultipleChoiceWidgetState extends State<MultipleChoiceWidget> {
           title: Text(opt['text'] as String),
           onChanged: (v) {
             setState(() {
-              if (v == true) _selected.add(id);
-              else _selected.remove(id);
+              if (v == true)
+                _selected.add(id);
+              else
+                _selected.remove(id);
             });
             widget.onSelected(List.of(_selected));
           },
@@ -333,16 +385,19 @@ class _ExerciseWidgetState extends State<ExerciseWidget> {
       case 'find_error':
       case 'fill_choice':
         return SingleChoiceWidget(
-          options: List<Map<String, dynamic>>.from(widget.payload['options'] ?? []),
+          options:
+              List<Map<String, dynamic>>.from(widget.payload['options'] ?? []),
           onSelected: (v) => widget.onAnswer(SingleAnswer(v)),
         );
       case 'true_false':
         return TrueFalseWidget(
-          onSelected: (v) => widget.onAnswer(SingleAnswer(v ? 'true' : 'false')),
+          onSelected: (v) =>
+              widget.onAnswer(SingleAnswer(v ? 'true' : 'false')),
         );
       case 'order_code':
         return OrderCodeWidget(
-          blocks: List<Map<String, dynamic>>.from(widget.payload['blocks'] ?? []),
+          blocks:
+              List<Map<String, dynamic>>.from(widget.payload['blocks'] ?? []),
           onOrdered: (v) => widget.onAnswer(ListAnswer(v)),
         );
       case 'match_pairs':
@@ -353,11 +408,13 @@ class _ExerciseWidgetState extends State<ExerciseWidget> {
         );
       case 'multiple_choice':
         return MultipleChoiceWidget(
-          options: List<Map<String, dynamic>>.from(widget.payload['options'] ?? []),
+          options:
+              List<Map<String, dynamic>>.from(widget.payload['options'] ?? []),
           onSelected: (v) => widget.onAnswer(ListAnswer(v)),
         );
       default:
-        return const Center(child: Text('Tipo de ejercicio no soportado en esta versión'));
+        return const Center(
+            child: Text('Tipo de ejercicio no soportado en esta versión'));
     }
   }
 }

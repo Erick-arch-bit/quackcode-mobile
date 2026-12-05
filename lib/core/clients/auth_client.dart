@@ -11,7 +11,6 @@ class AuthClient {
     _dio.options.receiveTimeout = AppConfig.receiveTimeout;
     _dio.options.sendTimeout = AppConfig.sendTimeout;
     _dio.options.headers['Content-Type'] = 'application/json; charset=utf-8';
-    _dio.interceptors.add(LogInterceptor(requestBody: true, responseBody: true));
   }
 
   Dio get dio => _dio;

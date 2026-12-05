@@ -1,6 +1,9 @@
 /// Pantalla de login con validación Dart (regex email, contraseña 8-128, confirmación).
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/clients/auth_client.dart';
+import '../../../../core/models/token_model.dart';
+import '../../../../core/storage/secure_storage.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -14,6 +17,8 @@ class _LoginPageState extends State<LoginPage> {
   final _passCtrl = TextEditingController();
   bool _loading = false;
   String? _error;
+  final _auth = AuthClient();
+  final _storage = SecureStorage();
 
   static final _emailRegex = RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$');
 
@@ -26,11 +31,30 @@ class _LoginPageState extends State<LoginPage> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    setState(() { _loading = true; _error = null; });
-    await Future.delayed(const Duration(seconds: 1));
-    setState(() { _loading = false; });
-    if (mounted) context.go('/home');
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      final data = await _auth.login(
+          email: _emailCtrl.text.trim(), password: _passCtrl.text);
+      await _storage.saveTokens(TokenModel.fromJson(data));
+      if (mounted) context.go('/home');
+    } catch (error) {
+      if (mounted)
+        setState(() {
+          _error = _readApiError(error);
+        });
+    } finally {
+      if (mounted)
+        setState(() {
+          _loading = false;
+        });
+    }
   }
+
+  String _readApiError(Object error) =>
+      error.toString().replaceFirst('Exception: ', '');
 
   @override
   Widget build(BuildContext context) {
@@ -44,7 +68,8 @@ class _LoginPageState extends State<LoginPage> {
             children: [
               TextFormField(
                 controller: _emailCtrl,
-                decoration: const InputDecoration(labelText: 'Correo electrónico'),
+                decoration:
+                    const InputDecoration(labelText: 'Correo electrónico'),
                 keyboardType: TextInputType.emailAddress,
                 validator: (v) {
                   if (v == null || v.isEmpty) return 'Ingresa tu correo';
@@ -74,7 +99,10 @@ class _LoginPageState extends State<LoginPage> {
                 child: ElevatedButton(
                   onPressed: _loading ? null : _submit,
                   child: _loading
-                      ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2))
                       : const Text('Ingresar'),
                 ),
               ),

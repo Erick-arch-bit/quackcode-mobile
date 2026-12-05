@@ -6,7 +6,7 @@ class CourseRemoteDataSource {
   CourseRemoteDataSource({required this.client});
 
   Future<List<dynamic>> getCourses() async {
-    return client.getCourses() as Future<List<dynamic>>;
+    return client.getCourses();
   }
 
   Future<Map<String, dynamic>> enroll(String courseId) async {

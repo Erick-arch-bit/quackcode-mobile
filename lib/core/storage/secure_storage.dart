@@ -24,7 +24,11 @@ class SecureStorage {
       refreshToken: refresh,
       expiresIn: 0,
       user: UserModel(
-        id: '', email: '', displayName: '', role: '', timezone: '',
+        id: '',
+        email: '',
+        displayName: '',
+        role: '',
+        timezone: '',
       ),
     );
   }
@@ -33,6 +37,8 @@ class SecureStorage {
     await _secure.delete(key: _kAccessToken);
     await _secure.delete(key: _kRefreshToken);
   }
+
+  Future<String?> readAccessToken() => _secure.read(key: _kAccessToken);
 
   Future<String?> getTheme() async {
     final prefs = await SharedPreferences.getInstance();

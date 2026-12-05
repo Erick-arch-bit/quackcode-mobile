@@ -1,17 +1,27 @@
 /// Cliente Dio para Learning API.
 import 'package:dio/dio.dart';
 import '../../core/config/app_config.dart';
+import '../storage/secure_storage.dart';
 
 class LearningClient {
   final Dio _dio;
 
-  LearningClient({Dio? dio}) : _dio = dio ?? Dio() {
+  LearningClient({Dio? dio, SecureStorage? storage}) : _dio = dio ?? Dio() {
     _dio.options.baseUrl = AppConfig.learningBaseUrl;
     _dio.options.connectTimeout = AppConfig.connectTimeout;
     _dio.options.receiveTimeout = AppConfig.receiveTimeout;
     _dio.options.sendTimeout = AppConfig.sendTimeout;
     _dio.options.headers['Content-Type'] = 'application/json; charset=utf-8';
-    _dio.interceptors.add(LogInterceptor(requestBody: true, responseBody: true));
+    final secureStorage = storage ?? SecureStorage();
+    _dio.interceptors.add(InterceptorsWrapper(
+      onRequest: (options, handler) async {
+        final accessToken = await secureStorage.readAccessToken();
+        if (accessToken != null && accessToken.isNotEmpty) {
+          options.headers['Authorization'] = 'Bearer $accessToken';
+        }
+        handler.next(options);
+      },
+    ));
   }
 
   Dio get dio => _dio;
@@ -26,12 +36,12 @@ class LearningClient {
   }
 
   // --- Catálogo ---
-  Future<Map<String, dynamic>> getCourses({int limit = 20, String? cursor}) async {
+  Future<List<dynamic>> getCourses({int limit = 20, String? cursor}) async {
     final res = await _dio.get('/courses', queryParameters: {
       'limit': limit,
       if (cursor != null) 'cursor': cursor,
     });
-    return res.data as Map<String, dynamic>;
+    return (res.data as Map<String, dynamic>)['items'] as List<dynamic>;
   }
 
   /// Inscripción a un curso
@@ -42,7 +52,7 @@ class LearningClient {
 
   /// Unidades y lecciones de un curso con estado
   Future<List<dynamic>> getUnits({required String courseId}) async {
-    final res = await _dio.get('/courses/$courseId/units');
+    final res = await _dio.get('/units/$courseId');
     return res.data as List<dynamic>;
   }
 
@@ -78,7 +88,8 @@ class LearningClient {
   }
 
   /// Finalizar intento
-  Future<Map<String, dynamic>> finishAttempt({required String attemptId}) async {
+  Future<Map<String, dynamic>> finishAttempt(
+      {required String attemptId}) async {
     final res = await _dio.post('/attempts/$attemptId/finish');
     return res.data as Map<String, dynamic>;
   }
@@ -102,7 +113,8 @@ class LearningClient {
   }
 
   // --- Repaso ---
-  Future<Map<String, dynamic>> getReview({int limit = 20, String? cursor}) async {
+  Future<Map<String, dynamic>> getReview(
+      {int limit = 20, String? cursor}) async {
     final res = await _dio.get('/review', queryParameters: {
       'limit': limit,
       if (cursor != null) 'cursor': cursor,
@@ -111,12 +123,12 @@ class LearningClient {
   }
 
   // --- Notas CRUD ---
-  Future<List<dynamic>> getNotes({int limit = 20, String? cursor}) async {
+  Future<List<dynamic>> getNotes({int limit = 50, String? cursor}) async {
     final res = await _dio.get('/notes', queryParameters: {
       'limit': limit,
       if (cursor != null) 'cursor': cursor,
     });
-    return res.data as List<dynamic>;
+    return (res.data as Map<String, dynamic>)['items'] as List<dynamic>;
   }
 
   Future<Map<String, dynamic>> createNote({
@@ -124,7 +136,8 @@ class LearningClient {
     required String body,
   }) async {
     final res = await _dio.post('/notes', data: {'title': title, 'body': body});
-    return res.data as Map<String, dynamic>;
+    final created = res.data as Map<String, dynamic>;
+    return getNote(noteId: created['id'] as String);
   }
 
   Future<Map<String, dynamic>> getNote({required String noteId}) async {
@@ -137,14 +150,14 @@ class LearningClient {
     String? title,
     String? body,
   }) async {
-    final res = await _dio.patch(
+    await _dio.patch(
       '/notes/$noteId',
       data: {
         if (title != null) 'title': title,
         if (body != null) 'body': body,
       },
     );
-    return res.data as Map<String, dynamic>;
+    return getNote(noteId: noteId);
   }
 
   Future<void> deleteNote({required String noteId}) async {
@@ -164,7 +177,22 @@ class LearningClient {
       'limit': limit,
       if (cursor != null) 'cursor': cursor,
     });
-    return res.data as List<dynamic>;
+    return (res.data as Map<String, dynamic>)['items'] as List<dynamic>;
+  }
+
+  Future<Map<String, dynamic>> getConceptsPage({
+    String? courseId,
+    String? q,
+    int limit = 20,
+    String? cursor,
+  }) async {
+    final res = await _dio.get('/concepts', queryParameters: {
+      if (courseId != null) 'course_id': courseId,
+      if (q != null) 'q': q,
+      'limit': limit,
+      if (cursor != null) 'cursor': cursor,
+    });
+    return res.data as Map<String, dynamic>;
   }
 
   // --- Logros ---
@@ -174,13 +202,41 @@ class LearningClient {
   }
 
   // --- Admin ---
-  Future<Map<String, dynamic>> adminPublishCourse({required String courseId}) async {
+  Future<Map<String, dynamic>> adminPublishCourse(
+      {required String courseId}) async {
     final res = await _dio.post('/admin/courses/$courseId/publish');
     return res.data as Map<String, dynamic>;
   }
 
-  Future<Map<String, dynamic>> adminArchiveCourse({required String courseId}) async {
+  Future<Map<String, dynamic>> adminArchiveCourse(
+      {required String courseId}) async {
     final res = await _dio.post('/admin/courses/$courseId/archive');
     return res.data as Map<String, dynamic>;
+  }
+
+  Future<List<dynamic>> adminList(String collection) async {
+    final res = await _dio.get('/admin/$collection');
+    return res.data as List<dynamic>;
+  }
+
+  Future<Map<String, dynamic>> adminCreate(
+    String collection,
+    Map<String, dynamic> data,
+  ) async {
+    final res = await _dio.post('/admin/$collection', data: data);
+    return res.data as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> adminUpdate(
+    String collection,
+    String id,
+    Map<String, dynamic> data,
+  ) async {
+    final res = await _dio.patch('/admin/$collection/$id', data: data);
+    return res.data as Map<String, dynamic>;
+  }
+
+  Future<void> adminDelete(String collection, String id) async {
+    await _dio.delete('/admin/$collection/$id');
   }
 }

@@ -1,4 +1,3 @@
-/// Navegación con GoRouter y guard de sesión.
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../clients/auth_client.dart';
@@ -10,38 +9,37 @@ import '../../features/lessons/presentation/pages/lesson_page.dart';
 import '../../features/practice/presentation/pages/practice_page.dart';
 import '../../features/practice/presentation/pages/result_page.dart';
 import '../../features/courses/presentation/pages/courses_page.dart';
+import '../../features/notes/presentation/pages/notes_page.dart';
+import '../../features/library/presentation/pages/library_page.dart';
+import '../../features/profile/presentation/pages/profile_page.dart';
+import '../../features/admin/presentation/pages/admin_page.dart';
+import '../../features/settings/presentation/pages/settings_page.dart';
+import '../../features/home/presentation/pages/home_page.dart';
 
 class SessionManager {
   final AuthClient authClient;
   final SecureStorage storage;
-
   SessionManager({required this.authClient, required this.storage});
 
-  /// Token de acceso actual (si existe)
-  Future<String?> get accessToken async {
-    final tokens = await storage.loadTokens();
-    return tokens?.accessToken;
-  }
-
-  /// Refresh coordinado (simple mutex con flag booleano)
+  Future<String?> get accessToken async =>
+      (await storage.loadTokens())?.accessToken;
   bool _refreshing = false;
 
   Future<TokenModel?> refreshSession() async {
     final tokens = await storage.loadTokens();
     if (tokens == null || tokens.refreshToken.isEmpty) return null;
     if (_refreshing) {
-      // Esperar a que termine el refresh en curso
       while (_refreshing) {
-        await Future.delayed(const Duration(milliseconds: 100));
+        await Future<void>.delayed(const Duration(milliseconds: 100));
       }
       return storage.loadTokens();
     }
     _refreshing = true;
     try {
       final data = await authClient.refresh(refreshToken: tokens.refreshToken);
-      final newTokens = TokenModel.fromJson(data);
-      await storage.saveTokens(newTokens);
-      return newTokens;
+      final updated = TokenModel.fromJson(data);
+      await storage.saveTokens(updated);
+      return updated;
     } catch (_) {
       await storage.clearTokens();
       rethrow;
@@ -56,7 +54,7 @@ class SessionManager {
       try {
         await authClient.logout(refreshToken: tokens.refreshToken);
       } catch (_) {
-        // ignorar errores de red al hacer logout
+        // La sesión local se limpia aunque la red no esté disponible.
       }
     }
     await storage.clearTokens();
@@ -66,152 +64,112 @@ class SessionManager {
       tokens != null && tokens.accessToken.isNotEmpty;
 }
 
-final sessionManager = SessionManager(
-  authClient: AuthClient(),
-  storage: SecureStorage(),
-);
+final sessionManager =
+    SessionManager(authClient: AuthClient(), storage: SecureStorage());
 
-/// Guard de sesión para rutas protegidas.
-class AuthGuard {
-  static Future<bool> canAccess(SessionManager session) async {
-    final tokens = await session.storage.loadTokens();
-    return session.isAuthenticated(tokens);
-  }
-}
-
-/// Configuración de rutas.
 final appRouter = GoRouter(
   initialLocation: '/splash',
   redirect: (context, state) async {
     final tokens = await sessionManager.storage.loadTokens();
-    final isAuthenticated = sessionManager.isAuthenticated(tokens);
-    final loggingIn =
-        state.uri.toString() == '/login' ||
-        state.uri.toString() == '/register';
-    final isSplash = state.uri.toString() == '/splash';
-
-    if (isSplash) {
-      return isAuthenticated ? '/home' : '/login';
-    }
-
-    if (!isAuthenticated && !loggingIn) {
-      return '/login';
+    final authenticated = sessionManager.isAuthenticated(tokens);
+    final location = state.matchedLocation;
+    final isPublic = location == '/login' || location == '/register';
+    if (location == '/splash') return authenticated ? '/home' : '/login';
+    if (!authenticated && !isPublic) return '/login';
+    if (authenticated && isPublic) return '/home';
+    if (authenticated && location == '/admin') {
+      try {
+        final profile = await sessionManager.authClient
+            .getProfile(accessToken: tokens!.accessToken);
+        if (profile['role'] != 'admin') return '/profile';
+      } catch (_) {
+        // La pantalla de administración muestra el error de acceso y permite reintentar.
+      }
     }
     return null;
   },
   routes: [
-    GoRoute(
-      path: '/splash',
-      builder: (context, state) => const SplashPage(),
-    ),
-    GoRoute(
-      path: '/login',
-      builder: (context, state) => const LoginPage(),
-    ),
-    GoRoute(
-      path: '/register',
-      builder: (context, state) => const RegisterPage(),
-    ),
+    GoRoute(path: '/splash', builder: (_, __) => const SplashPage()),
+    GoRoute(path: '/login', builder: (_, __) => const LoginPage()),
+    GoRoute(path: '/register', builder: (_, __) => const RegisterPage()),
     ShellRoute(
-      builder: (context, state, child) => MainShell(child: child),
+      builder: (context, state, child) =>
+          MainShell(location: state.matchedLocation, child: child),
       routes: [
+        GoRoute(path: '/home', builder: (_, __) => const HomePage()),
+        GoRoute(path: '/courses', builder: (_, __) => const CoursesPage()),
+        GoRoute(path: '/profile', builder: (_, __) => const ProfilePage()),
+        GoRoute(path: '/notes', builder: (_, __) => const NotesPage()),
+        GoRoute(path: '/library', builder: (_, __) => const LibraryPage()),
+        GoRoute(path: '/admin', builder: (_, __) => const AdminPage()),
+        GoRoute(path: '/settings', builder: (_, __) => const SettingsPage()),
         GoRoute(
-          path: '/home',
-          builder: (context, state) => const HomePage(),
-        ),
+            path: '/lesson/:id',
+            builder: (_, state) =>
+                LessonPage(lessonId: state.pathParameters['id'] ?? '')),
         GoRoute(
-          path: '/courses',
-          builder: (context, state) => const CoursesPage(),
-        ),
+            path: '/practice/:lessonId',
+            builder: (_, state) =>
+                PracticePage(lessonId: state.pathParameters['lessonId'] ?? '')),
         GoRoute(
-          path: '/profile',
-          builder: (context, state) => const ProfilePage(),
-        ),
+            path: '/result/:lessonId',
+            builder: (_, state) {
+              final result = state.extra as Map<String, dynamic>? ?? {};
+              return ResultPage(result: result);
+            }),
       ],
-    ),
-    GoRoute(
-      path: '/lesson/:id',
-      builder: (context, state) =>
-          LessonPage(lessonId: state.pathParameters['id'] ?? ''),
-    ),
-    GoRoute(
-      path: '/practice/:lessonId',
-      builder: (context, state) =>
-          PracticePage(lessonId: state.pathParameters['lessonId'] ?? ''),
-    ),
-    GoRoute(
-      path: '/result/:lessonId',
-      builder: (context, state) {
-        final result = state.extra as Map<String, dynamic>? ?? {};
-        return ResultPage(result: result);
-      },
-    ),
-    GoRoute(
-      path: '/notes',
-      builder: (context, state) => const NotesPage(),
-    ),
-    GoRoute(
-      path: '/library',
-      builder: (context, state) => const LibraryPage(),
-    ),
-    GoRoute(
-      path: '/admin',
-      builder: (context, state) => const AdminPage(),
-    ),
-    GoRoute(
-      path: '/settings',
-      builder: (context, state) => const SettingsPage(),
     ),
   ],
 );
 
-/// Placeholder de páginas aún no implementadas.
 class SplashPage extends StatelessWidget {
   const SplashPage({super.key});
   @override
-  Widget build(BuildContext context) =>
-      const Scaffold(body: Center(child: Text('Cargando sesión...')));
+  Widget build(BuildContext context) => const Scaffold(
+      body: Center(
+          child:
+              CircularProgressIndicator(semanticsLabel: 'Restaurando sesión')));
 }
 
 class MainShell extends StatelessWidget {
   final Widget child;
-  const MainShell({super.key, required this.child});
-  @override
-  Widget build(BuildContext context) => Scaffold(body: child);
-}
+  final String location;
+  const MainShell({super.key, required this.child, required this.location});
 
-class HomePage extends StatelessWidget {
-  const HomePage({super.key});
-  @override
-  Widget build(BuildContext context) => const Scaffold(body: Center(child: Text('Inicio')));
-}
+  int get _index {
+    if (location == '/notes') return 1;
+    if (location == '/library') return 2;
+    if (location == '/profile' ||
+        location == '/settings' ||
+        location == '/admin') return 3;
+    return 0;
+  }
 
-class ProfilePage extends StatelessWidget {
-  const ProfilePage({super.key});
   @override
-  Widget build(BuildContext context) => const Scaffold(body: Center(child: Text('Perfil')));
-}
-
-class NotesPage extends StatelessWidget {
-  const NotesPage({super.key});
-  @override
-  Widget build(BuildContext context) => const Scaffold(body: Center(child: Text('Notas')));
-}
-
-class LibraryPage extends StatelessWidget {
-  const LibraryPage({super.key});
-  @override
-  Widget build(BuildContext context) => const Scaffold(body: Center(child: Text('Biblioteca')));
-}
-
-class AdminPage extends StatelessWidget {
-  const AdminPage({super.key});
-  @override
-  Widget build(BuildContext context) => const Scaffold(body: Center(child: Text('Admin')));
-}
-
-class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key});
-  @override
-  Widget build(BuildContext context) => const Scaffold(body: Center(child: Text('Configuración')));
+  Widget build(BuildContext context) => Scaffold(
+        body: child,
+        bottomNavigationBar: NavigationBar(
+          selectedIndex: _index,
+          onDestinationSelected: (index) => context
+              .go(const ['/home', '/notes', '/library', '/profile'][index]),
+          destinations: const [
+            NavigationDestination(
+                icon: Icon(Icons.home_outlined),
+                selectedIcon: Icon(Icons.home),
+                label: 'Inicio'),
+            NavigationDestination(
+                icon: Icon(Icons.sticky_note_2_outlined),
+                selectedIcon: Icon(Icons.sticky_note_2),
+                label: 'Apuntes'),
+            NavigationDestination(
+                icon: Icon(Icons.menu_book_outlined),
+                selectedIcon: Icon(Icons.menu_book),
+                label: 'Biblioteca'),
+            NavigationDestination(
+                icon: Icon(Icons.person_outline),
+                selectedIcon: Icon(Icons.person),
+                label: 'Perfil'),
+          ],
+        ),
+      );
 }

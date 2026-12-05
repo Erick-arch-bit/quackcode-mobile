@@ -4,6 +4,12 @@ import 'package:go_router/go_router.dart';
 import '../clients/auth_client.dart';
 import '../storage/secure_storage.dart';
 import '../models/token_model.dart';
+import '../../features/auth/presentation/pages/login_page.dart';
+import '../../features/auth/presentation/pages/register_page.dart';
+import '../../features/lessons/presentation/pages/lesson_page.dart';
+import '../../features/practice/presentation/pages/practice_page.dart';
+import '../../features/practice/presentation/pages/result_page.dart';
+import '../../features/courses/presentation/pages/courses_page.dart';
 
 class SessionManager {
   final AuthClient authClient;
@@ -118,10 +124,6 @@ final appRouter = GoRouter(
           builder: (context, state) => const CoursesPage(),
         ),
         GoRoute(
-          path: '/practice',
-          builder: (context, state) => const PracticePage(),
-        ),
-        GoRoute(
           path: '/profile',
           builder: (context, state) => const ProfilePage(),
         ),
@@ -131,6 +133,18 @@ final appRouter = GoRouter(
       path: '/lesson/:id',
       builder: (context, state) =>
           LessonPage(lessonId: state.pathParameters['id'] ?? ''),
+    ),
+    GoRoute(
+      path: '/practice/:lessonId',
+      builder: (context, state) =>
+          PracticePage(lessonId: state.pathParameters['lessonId'] ?? ''),
+    ),
+    GoRoute(
+      path: '/result/:lessonId',
+      builder: (context, state) {
+        final result = state.extra as Map<String, dynamic>? ?? {};
+        return ResultPage(result: result);
+      },
     ),
     GoRoute(
       path: '/notes',
@@ -151,24 +165,12 @@ final appRouter = GoRouter(
   ],
 );
 
-/// Placeholder de páginas (se implementan en las features).
+/// Placeholder de páginas aún no implementadas.
 class SplashPage extends StatelessWidget {
   const SplashPage({super.key});
   @override
   Widget build(BuildContext context) =>
       const Scaffold(body: Center(child: Text('Cargando sesión...')));
-}
-
-class LoginPage extends StatelessWidget {
-  const LoginPage({super.key});
-  @override
-  Widget build(BuildContext context) => const Scaffold(body: Center(child: Text('Login')));
-}
-
-class RegisterPage extends StatelessWidget {
-  const RegisterPage({super.key});
-  @override
-  Widget build(BuildContext context) => const Scaffold(body: Center(child: Text('Registro')));
 }
 
 class MainShell extends StatelessWidget {
@@ -184,30 +186,10 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) => const Scaffold(body: Center(child: Text('Inicio')));
 }
 
-class CoursesPage extends StatelessWidget {
-  const CoursesPage({super.key});
-  @override
-  Widget build(BuildContext context) => const Scaffold(body: Center(child: Text('Cursos')));
-}
-
-class PracticePage extends StatelessWidget {
-  const PracticePage({super.key});
-  @override
-  Widget build(BuildContext context) => const Scaffold(body: Center(child: Text('Práctica')));
-}
-
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
   @override
   Widget build(BuildContext context) => const Scaffold(body: Center(child: Text('Perfil')));
-}
-
-class LessonPage extends StatelessWidget {
-  final String lessonId;
-  const LessonPage({super.key, required this.lessonId});
-  @override
-  Widget build(BuildContext context) =>
-      Scaffold(body: Center(child: Text('Lección: $lessonId')));
 }
 
 class NotesPage extends StatelessWidget {

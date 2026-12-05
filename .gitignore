@@ -4,5 +4,6 @@
 node_modules/
 build/
 .dart_tool/
+.flutter-plugins-dependencies
 coverage/
 *.iml

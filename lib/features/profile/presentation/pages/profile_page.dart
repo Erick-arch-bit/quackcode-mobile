@@ -4,6 +4,7 @@ import '../../../../core/clients/auth_client.dart';
 import '../../../../core/clients/learning_client.dart';
 import '../../../../core/router/app_router.dart';
 import '../../../../core/storage/secure_storage.dart';
+import '../../../../core/exceptions/api_error_message.dart';
 
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
@@ -70,7 +71,7 @@ class _ProfilePageState extends State<ProfilePage> {
       if (mounted)
         setState(() {
           _loading = false;
-          _error = error.toString().replaceFirst('Exception: ', '');
+          _error = apiErrorMessage(error);
         });
     }
   }
@@ -142,7 +143,7 @@ class _ProfilePageState extends State<ProfilePage> {
         setState(() => _profile = updated);
         _message('Perfil actualizado');
       } catch (error) {
-        _message(error.toString().replaceFirst('Exception: ', ''));
+        _message(apiErrorMessage(error));
       }
     }
     name.dispose();

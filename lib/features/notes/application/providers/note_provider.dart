@@ -1,5 +1,6 @@
 /// Provider de notas (gestión de estado).
 import 'package:flutter/foundation.dart';
+import '../../../../core/exceptions/api_error_message.dart';
 import '../../domain/entities/note_entity.dart';
 import '../../domain/repositories/note_repository.dart';
 import '../../data/repositories/note_repository_impl.dart';
@@ -95,6 +96,5 @@ class NoteProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  String _message(Object error) =>
-      error.toString().replaceFirst('Exception: ', '');
+  String _message(Object error) => apiErrorMessage(error);
 }

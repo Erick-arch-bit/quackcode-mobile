@@ -1,7 +1,10 @@
 /// Resultado de responder una pregunta.
 class AnswerResult {
   final bool correct;
-  final String correctResponse;
+
+  /// The API response may be a string, boolean, list, or object depending on
+  /// the exercise type. Keep its JSON type intact for display/handling.
+  final dynamic correctResponse;
   final String explanation;
   final int lives;
   final int answeredCount;

@@ -6,6 +6,7 @@ class ReviewRemoteDataSource {
   ReviewRemoteDataSource({required this.client});
 
   Future<List<dynamic>> getPendingReview() async {
-    return client.getReview() as Future<List<dynamic>>;
+    final page = await client.getReview();
+    return page['items'] as List<dynamic>? ?? const [];
   }
 }

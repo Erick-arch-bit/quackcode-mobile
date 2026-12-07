@@ -10,17 +10,19 @@ class AttemptRepositoryImpl implements AttemptRepository {
   AttemptRepositoryImpl({required this.remote});
 
   @override
-  Future<AttemptEntity> startAttempt(String lessonId, {String mode = 'lesson'}) async {
+  Future<AttemptEntity> startAttempt(String lessonId,
+      {String mode = 'lesson'}) async {
     final data = await remote.startAttempt(lessonId: lessonId, mode: mode);
     final qs = (data['questions'] as List<dynamic>?)
-        ?.map((q) => {
-              'id': q['id'] as String,
-              'type': q['type'] as String,
-              'prompt': q['prompt'] as String?,
-              'code': q['code'] as String?,
-              'payload': q['payload'] as Map<String, dynamic>?,
-            })
-        .toList() ?? [];
+            ?.map((q) => {
+                  'id': q['id'] as String,
+                  'type': q['type'] as String,
+                  'prompt': q['prompt'] as String?,
+                  'code': q['code'] as String?,
+                  'payload': q['payload'] as Map<String, dynamic>?,
+                })
+            .toList() ??
+        [];
     return AttemptEntity(
       id: data['attempt_id'] as String,
       lessonId: lessonId,
@@ -44,7 +46,7 @@ class AttemptRepositoryImpl implements AttemptRepository {
     );
     return AnswerResult(
       correct: data['correct'] as bool,
-      correctResponse: data['correct_response'] as String,
+      correctResponse: data['correct_response'],
       explanation: data['explanation'] as String? ?? '',
       lives: data['lives'] as int? ?? 5,
       answeredCount: data['answered_count'] as int? ?? 0,

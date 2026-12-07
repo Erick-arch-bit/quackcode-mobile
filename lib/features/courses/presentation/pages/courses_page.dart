@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/clients/learning_client.dart';
+import '../../../../core/exceptions/api_error_message.dart';
 
 class CoursesPage extends StatefulWidget {
   const CoursesPage({super.key});
@@ -22,7 +23,10 @@ class _CoursesPageState extends State<CoursesPage> {
   }
 
   Future<void> _load() async {
-    setState(() { _loading = true; _error = null; });
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
     try {
       final courses = await _client.getCourses();
       if (!mounted) return;
@@ -30,9 +34,12 @@ class _CoursesPageState extends State<CoursesPage> {
         _courses = courses.cast<Map<String, dynamic>>();
         _loading = false;
       });
-    } catch (_) {
+    } catch (error) {
       if (!mounted) return;
-      setState(() { _error = 'No se pudo cargar el catálogo.'; _loading = false; });
+      setState(() {
+        _error = apiErrorMessage(error);
+        _loading = false;
+      });
     }
   }
 
@@ -43,22 +50,26 @@ class _CoursesPageState extends State<CoursesPage> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _error != null
-              ? Center(child: Column(mainAxisSize: MainAxisSize.min, children: [
+              ? Center(
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
                   Text(_error!),
                   const SizedBox(height: 12),
-                  FilledButton(onPressed: _load, child: const Text('Reintentar')),
+                  FilledButton(
+                      onPressed: _load, child: const Text('Reintentar')),
                 ]))
               : _courses.isEmpty
-                  ? const Center(child: Text('Todavía no hay cursos publicados.'))
-          : ListView.builder(
-              itemCount: _courses.length,
-              itemBuilder: (_, i) => ListTile(
-                title: Text(_courses[i]['title'] as String),
-                subtitle: Text('Estado: ${_courses[i]['status']}'),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.push('/courses/${_courses[i]['id']}'),
-              ),
-            ),
+                  ? const Center(
+                      child: Text('Todavía no hay cursos publicados.'))
+                  : ListView.builder(
+                      itemCount: _courses.length,
+                      itemBuilder: (_, i) => ListTile(
+                        title: Text(_courses[i]['title'] as String),
+                        subtitle: Text('Estado: ${_courses[i]['status']}'),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () =>
+                            context.push('/courses/${_courses[i]['id']}'),
+                      ),
+                    ),
     );
   }
 }

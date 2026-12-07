@@ -3,9 +3,16 @@
 /// Nunca incluyen DATABASE_URL ni la ruta /v1.
 class AppConfig {
   static String get authBaseUrl =>
-      const String.fromEnvironment('AUTH_BASE_URL', defaultValue: 'http://10.0.2.2:3001');
+      _normalizeBaseUrl(const String.fromEnvironment('AUTH_BASE_URL',
+          defaultValue: 'http://10.0.2.2:3001'));
   static String get learningBaseUrl =>
-      const String.fromEnvironment('LEARNING_BASE_URL', defaultValue: 'http://10.0.2.2:3002');
+      _normalizeBaseUrl(const String.fromEnvironment('LEARNING_BASE_URL',
+          defaultValue: 'http://10.0.2.2:3002'));
+
+  static String _normalizeBaseUrl(String value) => value
+      .trim()
+      .replaceFirst(RegExp(r'/+$'), '')
+      .replaceFirst(RegExp(r'/v1$', caseSensitive: false), '');
 
   // timeouts
   static const Duration connectTimeout = Duration(seconds: 10);

@@ -1,5 +1,6 @@
 /// Provider de práctica (gestión de estado del intento activo).
 import 'package:flutter/foundation.dart';
+import '../../../../core/exceptions/api_error_message.dart';
 import '../../domain/entities/attempt_entity.dart';
 import '../../domain/entities/answer_result.dart';
 import '../../domain/entities/finish_result.dart';
@@ -41,7 +42,7 @@ class PracticeProvider extends ChangeNotifier {
       _attempt = await _repository.startAttempt(lessonId, mode: mode);
       return true;
     } catch (e) {
-      _error = e.toString();
+      _error = apiErrorMessage(e);
       return false;
     } finally {
       _loading = false;
@@ -51,6 +52,7 @@ class PracticeProvider extends ChangeNotifier {
 
   Future<bool> answer(String questionId, dynamic response) async {
     _loading = true;
+    _error = null;
     notifyListeners();
     try {
       _lastAnswer = await _repository.answerQuestion(
@@ -61,7 +63,7 @@ class PracticeProvider extends ChangeNotifier {
       _showingFeedback = true;
       return _lastAnswer!.correct;
     } catch (e) {
-      _error = e.toString();
+      _error = apiErrorMessage(e);
       return false;
     } finally {
       _loading = false;
@@ -71,13 +73,14 @@ class PracticeProvider extends ChangeNotifier {
 
   Future<FinishResult?> finish() async {
     _loading = true;
+    _error = null;
     notifyListeners();
     try {
       final result = await _repository.finishAttempt(_attempt!.id);
       _showingFeedback = false;
       return result;
     } catch (e) {
-      _error = e.toString();
+      _error = apiErrorMessage(e);
       return null;
     } finally {
       _loading = false;

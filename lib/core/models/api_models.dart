@@ -31,14 +31,14 @@ class CourseModel {
   }
 
   Map<String, dynamic> toJson() => {
-    'id': id,
-    'slug': slug,
-    'version': version,
-    'title': title,
-    'description': description,
-    'language': language,
-    'status': status,
-  };
+        'id': id,
+        'slug': slug,
+        'version': version,
+        'title': title,
+        'description': description,
+        'language': language,
+        'status': status,
+      };
 }
 
 /// Modelo de unidad.
@@ -150,8 +150,9 @@ class AttemptModel {
       mode: json['mode'] as String? ?? 'lesson',
       status: json['status'] as String,
       questions: (json['questions'] as List<dynamic>?)
-          ?.map((q) => QuestionModel.fromJson(q as Map<String, dynamic>))
-          .toList() ?? [],
+              ?.map((q) => QuestionModel.fromJson(q as Map<String, dynamic>))
+              .toList() ??
+          [],
       lives: json['lives'] as int? ?? 5,
     );
   }
@@ -177,17 +178,20 @@ class StatsModel {
 
   factory StatsModel.fromJson(Map<String, dynamic> json) {
     return StatsModel(
-      xp: json['xp'] as int,
-      lives: json['lives'] as int,
+      xp: _apiInt(json['xp']),
+      lives: _apiInt(json['lives']),
       level: json['level'] as String,
-      streak: json['streak'] as int,
-      coins: json['coins'] as int,
+      streak: _apiInt(json['streak']),
+      coins: _apiInt(json['coins']),
       nextLifeAt: json['next_life_at'] != null
           ? DateTime.parse(json['next_life_at'] as String)
           : null,
     );
   }
 }
+
+int _apiInt(dynamic value) =>
+    value is num ? value.toInt() : int.tryParse(value?.toString() ?? '') ?? 0;
 
 /// Modelo de nota.
 class NoteModel {
@@ -216,9 +220,9 @@ class NoteModel {
   }
 
   Map<String, dynamic> toJson() => {
-    'title': title,
-    'body': body,
-  };
+        'title': title,
+        'body': body,
+      };
 }
 
 /// Modelo de concepto de biblioteca.

@@ -15,8 +15,8 @@ class NoteRepositoryImpl implements NoteRepository {
               id: e['id'] as String,
               title: e['title'] as String,
               body: e['body'] as String,
-              createdAt: DateTime.parse(e['created_at'] as String),
-              updatedAt: DateTime.parse(e['updated_at'] as String),
+              createdAt: _date(e['created_at']),
+              updatedAt: _date(e['updated_at']),
             ))
         .toList();
   }
@@ -49,7 +49,10 @@ class NoteRepositoryImpl implements NoteRepository {
         id: data['id'] as String,
         title: data['title'] as String,
         body: data['body'] as String,
-        createdAt: DateTime.parse(data['created_at'] as String),
-        updatedAt: DateTime.parse(data['updated_at'] as String),
+        createdAt: _date(data['created_at']),
+        updatedAt: _date(data['updated_at']),
       );
+
+  DateTime? _date(dynamic value) =>
+      value is String ? DateTime.tryParse(value) : null;
 }

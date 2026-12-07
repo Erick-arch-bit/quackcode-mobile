@@ -1,6 +1,7 @@
 /// Cliente Dio para Learning API.
 import 'package:dio/dio.dart';
 import '../../core/config/app_config.dart';
+import '../auth/session_refresh_coordinator.dart';
 import '../storage/secure_storage.dart';
 
 class LearningClient {
@@ -20,6 +21,35 @@ class LearningClient {
           options.headers['Authorization'] = 'Bearer $accessToken';
         }
         handler.next(options);
+      },
+      onError: (error, handler) async {
+        final options = error.requestOptions;
+        final authorization = options.headers['Authorization'] as String?;
+        final failedToken = authorization?.startsWith('Bearer ') == true
+            ? authorization!.substring(7)
+            : null;
+        if (error.response?.statusCode != 401 ||
+            failedToken == null ||
+            options.extra['session_refresh_retried'] == true) {
+          handler.next(error);
+          return;
+        }
+
+        final tokens =
+            await SessionRefreshCoordinator.refreshAfter401(failedToken);
+        if (tokens == null) {
+          handler.next(error);
+          return;
+        }
+
+        options
+          ..headers['Authorization'] = 'Bearer ${tokens.accessToken}'
+          ..extra['session_refresh_retried'] = true;
+        try {
+          handler.resolve(await _dio.fetch<dynamic>(options));
+        } on DioException catch (retryError) {
+          handler.next(retryError);
+        }
       },
     ));
   }
@@ -100,11 +130,12 @@ class LearningClient {
   }
 
   // --- Progreso y stats ---
-  Future<Map<String, dynamic>> getProgress({String? courseId}) async {
+  /// Without courseId the contract returns a list; with it, a single course.
+  Future<dynamic> getProgress({String? courseId}) async {
     final res = await _dio.get('/progress', queryParameters: {
       if (courseId != null) 'course_id': courseId,
     });
-    return res.data as Map<String, dynamic>;
+    return res.data;
   }
 
   Future<Map<String, dynamic>> getStats() async {

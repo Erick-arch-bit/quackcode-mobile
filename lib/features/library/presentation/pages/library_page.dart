@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../../core/clients/learning_client.dart';
+import '../../../../core/exceptions/api_error_message.dart';
 
 class LibraryPage extends StatefulWidget {
   const LibraryPage({super.key});
@@ -78,8 +79,7 @@ class _LibraryPageState extends State<LibraryPage> {
     }
   }
 
-  String _friendly(Object error) =>
-      error.toString().replaceFirst('Exception: ', '');
+  String _friendly(Object error) => apiErrorMessage(error);
 
   @override
   Widget build(BuildContext context) => Scaffold(

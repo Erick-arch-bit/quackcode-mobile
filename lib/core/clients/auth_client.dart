@@ -1,5 +1,6 @@
 /// Cliente Dio para Auth API.
 import 'package:dio/dio.dart';
+import '../auth/session_refresh_coordinator.dart';
 import '../../core/config/app_config.dart';
 
 class AuthClient {
@@ -11,6 +12,38 @@ class AuthClient {
     _dio.options.receiveTimeout = AppConfig.receiveTimeout;
     _dio.options.sendTimeout = AppConfig.sendTimeout;
     _dio.options.headers['Content-Type'] = 'application/json; charset=utf-8';
+    _dio.interceptors.add(InterceptorsWrapper(
+      onError: (error, handler) async {
+        final options = error.requestOptions;
+        final isProtectedProfile = options.path.endsWith('/users/me');
+        final authorization = options.headers['Authorization'] as String?;
+        final failedToken = authorization?.startsWith('Bearer ') == true
+            ? authorization!.substring(7)
+            : null;
+        if (error.response?.statusCode != 401 ||
+            !isProtectedProfile ||
+            failedToken == null ||
+            options.extra['session_refresh_retried'] == true) {
+          handler.next(error);
+          return;
+        }
+
+        final tokens =
+            await SessionRefreshCoordinator.refreshAfter401(failedToken);
+        if (tokens == null) {
+          handler.next(error);
+          return;
+        }
+        options
+          ..headers['Authorization'] = 'Bearer ${tokens.accessToken}'
+          ..extra['session_refresh_retried'] = true;
+        try {
+          handler.resolve(await _dio.fetch<dynamic>(options));
+        } on DioException catch (retryError) {
+          handler.next(retryError);
+        }
+      },
+    ));
   }
 
   Dio get dio => _dio;

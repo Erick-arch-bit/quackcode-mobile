@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../clients/auth_client.dart';
+import '../auth/session_refresh_coordinator.dart';
 import '../storage/secure_storage.dart';
 import '../models/token_model.dart';
 import '../../features/auth/presentation/pages/login_page.dart';
@@ -8,6 +9,7 @@ import '../../features/auth/presentation/pages/register_page.dart';
 import '../../features/lessons/presentation/pages/lesson_page.dart';
 import '../../features/practice/presentation/pages/practice_page.dart';
 import '../../features/practice/presentation/pages/result_page.dart';
+import '../../features/review/presentation/pages/review_page.dart';
 import '../../features/courses/presentation/pages/courses_page.dart';
 import '../../features/courses/presentation/pages/course_detail_page.dart';
 import '../../features/notes/presentation/pages/notes_page.dart';
@@ -24,29 +26,10 @@ class SessionManager {
 
   Future<String?> get accessToken async =>
       (await storage.loadTokens())?.accessToken;
-  bool _refreshing = false;
-
   Future<TokenModel?> refreshSession() async {
     final tokens = await storage.loadTokens();
     if (tokens == null || tokens.refreshToken.isEmpty) return null;
-    if (_refreshing) {
-      while (_refreshing) {
-        await Future<void>.delayed(const Duration(milliseconds: 100));
-      }
-      return storage.loadTokens();
-    }
-    _refreshing = true;
-    try {
-      final data = await authClient.refresh(refreshToken: tokens.refreshToken);
-      final updated = TokenModel.fromJson(data);
-      await storage.saveTokens(updated);
-      return updated;
-    } catch (_) {
-      await storage.clearTokens();
-      rethrow;
-    } finally {
-      _refreshing = false;
-    }
+    return SessionRefreshCoordinator.refreshAfter401(tokens.accessToken);
   }
 
   Future<void> logout() async {
@@ -108,6 +91,7 @@ final appRouter = GoRouter(
         GoRoute(path: '/profile', builder: (_, __) => const ProfilePage()),
         GoRoute(path: '/notes', builder: (_, __) => const NotesPage()),
         GoRoute(path: '/library', builder: (_, __) => const LibraryPage()),
+        GoRoute(path: '/review', builder: (_, __) => const ReviewPage()),
         GoRoute(path: '/admin', builder: (_, __) => const AdminPage()),
         GoRoute(path: '/settings', builder: (_, __) => const SettingsPage()),
         GoRoute(
@@ -116,8 +100,10 @@ final appRouter = GoRouter(
                 LessonPage(lessonId: state.pathParameters['id'] ?? '')),
         GoRoute(
             path: '/practice/:lessonId',
-            builder: (_, state) =>
-                PracticePage(lessonId: state.pathParameters['lessonId'] ?? '')),
+            builder: (_, state) => PracticePage(
+                  lessonId: state.pathParameters['lessonId'] ?? '',
+                  mode: state.uri.queryParameters['mode'] ?? 'lesson',
+                )),
         GoRoute(
             path: '/result/:lessonId',
             builder: (_, state) {
@@ -144,7 +130,7 @@ class MainShell extends StatelessWidget {
   const MainShell({super.key, required this.child, required this.location});
 
   int get _index {
-    if (location == '/notes') return 1;
+    if (location.startsWith('/courses')) return 1;
     if (location == '/library') return 2;
     if (location == '/profile' ||
         location == '/settings' ||
@@ -158,16 +144,16 @@ class MainShell extends StatelessWidget {
         bottomNavigationBar: NavigationBar(
           selectedIndex: _index,
           onDestinationSelected: (index) => context
-              .go(const ['/home', '/notes', '/library', '/profile'][index]),
+              .go(const ['/home', '/courses', '/library', '/profile'][index]),
           destinations: const [
             NavigationDestination(
                 icon: Icon(Icons.home_outlined),
                 selectedIcon: Icon(Icons.home),
                 label: 'Inicio'),
             NavigationDestination(
-                icon: Icon(Icons.sticky_note_2_outlined),
-                selectedIcon: Icon(Icons.sticky_note_2),
-                label: 'Apuntes'),
+                icon: Icon(Icons.school_outlined),
+                selectedIcon: Icon(Icons.school),
+                label: 'Cursos'),
             NavigationDestination(
                 icon: Icon(Icons.menu_book_outlined),
                 selectedIcon: Icon(Icons.menu_book),

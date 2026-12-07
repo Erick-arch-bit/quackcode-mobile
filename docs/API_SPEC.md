@@ -19,7 +19,7 @@ Base URL independiente por API, prefijo /v1 salvo health/ready. JSON. Authorizat
 | GET /lessons/:id | ninguna | id,title,theory,question_count; no respuestas |
 | POST /attempts | lesson_id,mode=lesson | attempt_id,status,questions públicas,lives |
 | GET /attempts/:id | ninguna | preguntas públicas, respuestas ya calificadas, estado |
-| POST /attempts/:id/answers | question_id,response | correct,correct_response,explanation,lives,answered_count |
+| POST /attempts/:id/answers | question_id,response | correct,correct_response,explanation,lives,answered_count,status |
 | POST /attempts/:id/finish | ninguna | status,score,xp_awarded,lives,unlocked_lesson_id nullable |
 | POST /attempts/:id/abandon | ninguna | 204; no restaurar vidas |
 | GET /progress | sin course_id: lista de cursos y progreso; con course_id: objeto de progreso del curso |
@@ -38,9 +38,9 @@ Para cada colección courses, units, lessons, questions, concepts: GET/POST /adm
 ```json
 {"id":"uuid","type":"single_choice","prompt":"¿Qué imprime?","code":"print(2+3)","payload":{"options":[{"id":"a","text":"5"},{"id":"b","text":"23"}]}}
 ```
-Respuesta enviada: {"question_id":"uuid","response":"a"}. Respuesta del servidor: {"correct":true,"correct_response":"a","explanation":"Suma dos enteros.","lives":5,"answered_count":1}. No se acepta XP ni user_id del cliente. Si se repite una solicitud de inicio mientras existe intento activo de la misma lección y modo, devolver ese intento; si es otro, 409 con id activo. Repaso inicia con mode=review y lesson_id, selecciona hasta cinco pendientes de esa lección. Si no hay pendientes, 409. En modo repaso no consumir vidas ni otorgar XP. Los recursos archivados siguen disponibles a inscritos para conservar progreso.
+Respuesta enviada: {"question_id":"uuid","response":"a"}. Respuesta del servidor: {"correct":true,"correct_response":"a","explanation":"Suma dos enteros.","lives":5,"answered_count":1,"status":"active"}. `status` indica el estado actual del intento; `attempt_status` se devuelve también como alias de compatibilidad. No se acepta XP ni user_id del cliente. Si se repite una solicitud de inicio mientras existe intento activo de la misma lección y modo, devolver ese intento; si es otro, 409 con id activo. Repaso inicia con mode=review y lesson_id, selecciona hasta cinco pendientes de esa lección. Si no hay pendientes, 409. En modo repaso no consumir vidas ni otorgar XP. Los recursos archivados siguen disponibles a inscritos para conservar progreso.
 
 ## Aclaraciones del contrato Auth y Learning (diciembre 2026)
 Las rutas Auth se sirven bajo `/v1`: register/login devuelven `user`, `access_token`, `refresh_token` y `expires_in` en segundos; refresh rota ambos tokens; logout responde 204 sin JSON. `GET /users/me` devuelve el usuario directamente, no dentro de `user`; PATCH requiere al menos `display_name` o `timezone`. Registro acepta `display_name` de 2 a 50 caracteres y asigna `student` en el servidor.
 
-`GET /courses/:id/units` requiere Bearer y la inscripción debe completarse antes. `GET /lessons/:id` es pública actualmente. `GET /stats.level` es un string (por ejemplo, `Principiante`); los valores numéricos de agregaciones pueden llegar como números o cadenas. `GET /progress` tiene forma de lista sin `course_id` y forma de objeto con `course_id`. `GET /review` devuelve páginas con `items` planos. En práctica, `correct_response` conserva el tipo JSON de cada ejercicio.
+`GET /courses/:id/units` y `GET /lessons/:id` requieren Bearer y que el usuario esté inscrito en el curso; la lección también debe estar desbloqueada. `GET /stats.level` es un string (por ejemplo, `Principiante`); los valores numéricos de agregaciones pueden llegar como números o cadenas. `GET /progress` tiene forma de lista sin `course_id` y forma de objeto con `course_id`. `GET /review` devuelve páginas con `items` planos. En práctica, `correct_response` conserva el tipo JSON de cada ejercicio.

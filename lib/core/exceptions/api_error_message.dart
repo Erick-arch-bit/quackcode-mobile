@@ -14,6 +14,10 @@ String apiErrorMessage(Object error) {
         final fieldMessages = fields.values.whereType<String>().join(' ');
         return fieldMessages.isEmpty ? message : '$message $fieldMessages';
       }
+      final requestId = data['request_id'];
+      if ((error.response?.statusCode ?? 0) >= 500 && requestId is String) {
+        return '$message (referencia: $requestId)';
+      }
       return message;
     }
     if (data['message'] is String) return data['message'] as String;

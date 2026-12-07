@@ -27,7 +27,9 @@ class AttemptRepositoryImpl implements AttemptRepository {
       id: _requiredString(data, 'attempt_id', 'intento'),
       lessonId: lessonId,
       mode: data['mode'] as String? ?? mode,
-      status: _requiredString(data, 'status', 'intento'),
+      // POST /attempts creates or resumes only active attempts. Older
+      // deployments may omit status, so keep the practice flow usable.
+      status: _stringOrNull(data, 'status') ?? 'active',
       lives: data['lives'] as int? ?? 5,
       questions: qs.cast<Map<String, dynamic>>(),
     );
@@ -76,6 +78,13 @@ class AttemptRepositoryImpl implements AttemptRepository {
   int _asInt(dynamic value, {int fallback = 0}) {
     if (value is num) return value.toInt();
     return int.tryParse(value?.toString() ?? '') ?? fallback;
+  }
+
+  String? _stringOrNull(dynamic source, String key) {
+    if (source is Map && source[key] is String) {
+      return source[key] as String;
+    }
+    return null;
   }
 
   String _requiredString(dynamic source, String key, String objectName) {

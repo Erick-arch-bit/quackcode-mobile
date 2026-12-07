@@ -176,7 +176,7 @@ class _PracticePageState extends State<PracticePage> {
         appBar: AppBar(
           leading: IconButton(
             icon: const Icon(Icons.close_rounded),
-            onPressed: () => context.pop(),
+            onPressed: () => _leavePractice(context),
           ),
           title: Text(isReview ? 'Repaso' : 'Práctica'),
         ),
@@ -266,7 +266,7 @@ class _PracticePageState extends State<PracticePage> {
         leading: IconButton(
           tooltip: 'Salir de la práctica',
           icon: const Icon(Icons.close_rounded),
-          onPressed: _busy ? null : () => context.pop(),
+          onPressed: _busy ? null : () => _leavePractice(context),
         ),
         title: Text(isReview ? 'Repaso' : 'Lección'),
         actions: [
@@ -431,6 +431,14 @@ class _PracticePageState extends State<PracticePage> {
         ],
       ),
     );
+  }
+
+  void _leavePractice(BuildContext context) {
+    if (context.canPop()) {
+      context.pop();
+      return;
+    }
+    context.go('/lesson/${widget.lessonId}');
   }
 
   String _questionTypeLabel(String type) => switch (type) {

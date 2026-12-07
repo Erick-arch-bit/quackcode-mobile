@@ -77,7 +77,7 @@ class _LessonPageState extends State<LessonPage> {
                         width: double.infinity,
                         child: ElevatedButton(
                           onPressed: () =>
-                              context.go('/practice/${widget.lessonId}'),
+                              context.push('/practice/${widget.lessonId}'),
                           child: const Text('Comenzar ejercicios'),
                         ),
                       ),

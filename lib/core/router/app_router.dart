@@ -108,7 +108,10 @@ final appRouter = GoRouter(
             path: '/result/:lessonId',
             builder: (_, state) {
               final result = state.extra as Map<String, dynamic>? ?? {};
-              return ResultPage(result: result);
+              return ResultPage(
+                lessonId: state.pathParameters['lessonId'] ?? '',
+                result: result,
+              );
             }),
       ],
     ),

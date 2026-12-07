@@ -4,8 +4,9 @@ import 'package:go_router/go_router.dart';
 
 
 class ResultPage extends StatelessWidget {
+  final String lessonId;
   final Map<String, dynamic> result;
-  const ResultPage({super.key, required this.result});
+  const ResultPage({super.key, required this.lessonId, required this.result});
   @override
   Widget build(BuildContext context) {
     final status = result['status'] as String? ?? 'desconocido';
@@ -59,7 +60,7 @@ class ResultPage extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             TextButton(
-              onPressed: () => context.pop(),
+              onPressed: () => context.go('/lesson/$lessonId'),
               child: const Text('Salir'),
             ),
           ],

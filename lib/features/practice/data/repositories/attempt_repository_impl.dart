@@ -15,8 +15,8 @@ class AttemptRepositoryImpl implements AttemptRepository {
     final data = await remote.startAttempt(lessonId: lessonId, mode: mode);
     final qs = (data['questions'] as List<dynamic>?)
             ?.map((q) => {
-                  'id': q['id'] as String,
-                  'type': q['type'] as String,
+                  'id': _requiredString(q, 'id', 'pregunta'),
+                  'type': _requiredString(q, 'type', 'pregunta'),
                   'prompt': q['prompt'] as String?,
                   'code': q['code'] as String?,
                   'payload': q['payload'] as Map<String, dynamic>?,
@@ -24,10 +24,10 @@ class AttemptRepositoryImpl implements AttemptRepository {
             .toList() ??
         [];
     return AttemptEntity(
-      id: data['attempt_id'] as String,
+      id: _requiredString(data, 'attempt_id', 'intento'),
       lessonId: lessonId,
       mode: data['mode'] as String? ?? mode,
-      status: data['status'] as String,
+      status: _requiredString(data, 'status', 'intento'),
       lives: data['lives'] as int? ?? 5,
       questions: qs.cast<Map<String, dynamic>>(),
     );
@@ -48,8 +48,9 @@ class AttemptRepositoryImpl implements AttemptRepository {
       correct: data['correct'] as bool,
       correctResponse: data['correct_response'],
       explanation: data['explanation'] as String? ?? '',
-      lives: data['lives'] as int? ?? 5,
-      answeredCount: data['answered_count'] as int? ?? 0,
+      lives: _asInt(data['lives'], fallback: 5),
+      answeredCount: _asInt(data['answered_count']),
+      attemptStatus: data['attempt_status'] as String? ?? 'active',
     );
   }
 
@@ -57,7 +58,7 @@ class AttemptRepositoryImpl implements AttemptRepository {
   Future<FinishResult> finishAttempt(String attemptId) async {
     final data = await remote.finishAttempt(attemptId);
     return FinishResult(
-      status: data['status'] as String,
+      status: _requiredString(data, 'status', 'resultado del intento'),
       score: data['score'] as int?,
       xpAwarded: data['xp_awarded'] as int? ?? 0,
       lives: data['lives'] as int? ?? 5,
@@ -68,5 +69,19 @@ class AttemptRepositoryImpl implements AttemptRepository {
   @override
   Future<void> abandonAttempt(String attemptId) async {
     await remote.abandonAttempt(attemptId);
+  }
+
+  int _asInt(dynamic value, {int fallback = 0}) {
+    if (value is num) return value.toInt();
+    return int.tryParse(value?.toString() ?? '') ?? fallback;
+  }
+
+  String _requiredString(dynamic source, String key, String objectName) {
+    if (source is Map && source[key] is String) {
+      return source[key] as String;
+    }
+    throw FormatException(
+      'La respuesta de Learning API no incluye el campo "$key" en $objectName.',
+    );
   }
 }

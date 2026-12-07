@@ -60,6 +60,7 @@ class PracticeProvider extends ChangeNotifier {
         questionId,
         response,
       );
+      _attempt = _attempt!.copyWith(lives: _lastAnswer!.lives);
       _showingFeedback = true;
       return _lastAnswer!.correct;
     } catch (e) {
@@ -100,7 +101,7 @@ class PracticeProvider extends ChangeNotifier {
   }
 
   void nextQuestion() {
-    if (_currentQuestionIndex < (_attempt?.lives ?? 0)) {
+    if (_currentQuestionIndex < (_attempt?.questions.length ?? 0) - 1) {
       _currentQuestionIndex++;
     }
     _showingFeedback = false;

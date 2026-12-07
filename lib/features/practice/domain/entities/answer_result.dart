@@ -8,6 +8,7 @@ class AnswerResult {
   final String explanation;
   final int lives;
   final int answeredCount;
+  final String attemptStatus;
 
   AnswerResult({
     required this.correct,
@@ -15,5 +16,6 @@ class AnswerResult {
     required this.explanation,
     required this.lives,
     required this.answeredCount,
+    this.attemptStatus = 'active',
   });
 }

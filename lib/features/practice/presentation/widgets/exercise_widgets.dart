@@ -45,23 +45,98 @@ class _SingleChoiceWidgetState extends State<SingleChoiceWidget> {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: widget.options.map((opt) {
-        final id = opt['id'] as String;
-        final selected = _selected == id;
-        return ListTile(
-          leading: Icon(
-              selected
-                  ? Icons.radio_button_checked
-                  : Icons.radio_button_unchecked,
-              color: selected ? Theme.of(context).colorScheme.primary : null),
-          title: Text(opt['text'] as String),
-          selected: selected,
-          onTap: () => setState(() {
-            _selected = id;
-            widget.onSelected(id);
-          }),
-        );
-      }).toList(),
+      children: [
+        for (var index = 0; index < widget.options.length; index++)
+          _ChoiceCard(
+            label: widget.options[index]['text'] as String,
+            marker: String.fromCharCode(65 + index),
+            selected: _selected == widget.options[index]['id'],
+            onTap: () => setState(() {
+              _selected = widget.options[index]['id'] as String;
+              widget.onSelected(_selected!);
+            }),
+          ),
+      ],
+    );
+  }
+}
+
+class _ChoiceCard extends StatelessWidget {
+  final String label;
+  final String marker;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _ChoiceCard({
+    required this.label,
+    required this.marker,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final borderColor =
+        selected ? const Color(0xFF58CC02) : const Color(0xFFDCE8D8);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        color: selected ? const Color(0xFFEAF8E3) : Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: borderColor, width: selected ? 2 : 1.4),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(15),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(15),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+            child: Row(
+              children: [
+                Container(
+                  width: 34,
+                  height: 34,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: selected
+                        ? const Color(0xFF58CC02)
+                        : const Color(0xFFF1F6EF),
+                    borderRadius: BorderRadius.circular(11),
+                  ),
+                  child: Text(
+                    marker,
+                    style: TextStyle(
+                      color: selected ? Colors.white : const Color(0xFF59695D),
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: const TextStyle(
+                      color: Color(0xFF173323),
+                      fontWeight: FontWeight.w700,
+                      height: 1.3,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Icon(
+                  selected ? Icons.check_circle_rounded : Icons.circle_outlined,
+                  color: selected
+                      ? const Color(0xFF287D0A)
+                      : const Color(0xFFB8C2BB),
+                  size: 21,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }
@@ -80,29 +155,19 @@ class _TrueFalseWidgetState extends State<TrueFalseWidget> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        ListTile(
-          leading: Icon(
-              _selected == true
-                  ? Icons.check_box
-                  : Icons.check_box_outline_blank,
-              color: _selected == true
-                  ? Theme.of(context).colorScheme.primary
-                  : null),
-          title: const Text('Verdadero'),
+        _ChoiceCard(
+          label: 'Verdadero',
+          marker: 'V',
+          selected: _selected == true,
           onTap: () => setState(() {
             _selected = true;
             widget.onSelected(true);
           }),
         ),
-        ListTile(
-          leading: Icon(
-              _selected == false
-                  ? Icons.check_box
-                  : Icons.check_box_outline_blank,
-              color: _selected == false
-                  ? Theme.of(context).colorScheme.primary
-                  : null),
-          title: const Text('Falso'),
+        _ChoiceCard(
+          label: 'Falso',
+          marker: 'F',
+          selected: _selected == false,
           onTap: () => setState(() {
             _selected = false;
             widget.onSelected(false);
@@ -345,23 +410,19 @@ class _MultipleChoiceWidgetState extends State<MultipleChoiceWidget> {
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: widget.options.map((opt) {
-        final id = opt['id'] as String;
-        final selected = _selected.contains(id);
-        return CheckboxListTile(
-          value: selected,
-          title: Text(opt['text'] as String),
-          onChanged: (v) {
-            setState(() {
-              if (v == true)
-                _selected.add(id);
-              else
-                _selected.remove(id);
-            });
-            widget.onSelected(List.of(_selected));
-          },
-        );
-      }).toList(),
+      children: [
+        for (var index = 0; index < widget.options.length; index++)
+          _ChoiceCard(
+            label: widget.options[index]['text'] as String,
+            marker: String.fromCharCode(65 + index),
+            selected: _selected.contains(widget.options[index]['id']),
+            onTap: () => setState(() {
+              final id = widget.options[index]['id'] as String;
+              if (!_selected.add(id)) _selected.remove(id);
+              widget.onSelected(List.of(_selected));
+            }),
+          ),
+      ],
     );
   }
 }

@@ -15,4 +15,13 @@ class AttemptEntity {
     required this.lives,
     this.questions = const [],
   });
+
+  AttemptEntity copyWith({int? lives}) => AttemptEntity(
+        id: id,
+        lessonId: lessonId,
+        mode: mode,
+        status: status,
+        lives: lives ?? this.lives,
+        questions: questions,
+      );
 }

@@ -50,7 +50,9 @@ class AttemptRepositoryImpl implements AttemptRepository {
       explanation: data['explanation'] as String? ?? '',
       lives: _asInt(data['lives'], fallback: 5),
       answeredCount: _asInt(data['answered_count']),
-      attemptStatus: data['attempt_status'] as String? ?? 'active',
+      attemptStatus: data['status'] as String? ??
+          data['attempt_status'] as String? ??
+          'active',
     );
   }
 
